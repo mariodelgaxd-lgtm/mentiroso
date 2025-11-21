@@ -1,0 +1,406 @@
+:root {
+    --primary-color: #6c5ce7;
+    --secondary-color: #a29bfe;
+    --accent-color: #fd79a8;
+    --background-color: #2d3436;
+    --surface-color: #dfe6e9;
+    --text-color: #2d3436;
+    --text-light: #dfe6e9;
+    --card-width: 80px;
+    --card-height: 120px;
+
+    /* Player Colors */
+    --p0-color: #0984e3;
+    /* Blue (Human) */
+    --p1-color: #d63031;
+    /* Red */
+    --p2-color: #fdcb6e;
+    /* Yellow */
+    --p3-color: #00b894;
+    /* Green */
+    --p4-color: #6c5ce7;
+    /* Purple */
+    --p5-color: #e17055;
+    /* Orange */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-light);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.8);
+    transition: opacity 0.5s;
+    z-index: 100;
+}
+
+.screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.screen.active {
+    opacity: 1;
+    pointer-events: all;
+    z-index: 100;
+}
+
+h1 {
+    font-size: 4rem;
+    margin-bottom: 2rem;
+    color: var(--secondary-color);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.menu-container {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+    border-radius: 1rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+}
+
+input,
+select {
+    padding: 0.5rem;
+    font-size: 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    outline: none;
+}
+
+.btn-primary,
+.btn-action,
+.btn-danger {
+    padding: 0.8rem 2rem;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+    font-weight: bold;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    width: 100%;
+}
+
+.btn-primary:hover {
+    background-color: var(--secondary-color);
+    transform: scale(1.05);
+}
+
+/* Game Board */
+#game-screen {
+    background-image: url('imagenes/mesa fondo.png');
+    background-size: cover;
+    background-position: center;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5);
+    perspective: 1000px;
+    /* Enable 3D space */
+    overflow: hidden;
+}
+
+#game-info {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.6);
+    padding: 0.5rem 1.5rem;
+    border-radius: 2rem;
+    display: flex;
+    gap: 2rem;
+    font-size: 1.2rem;
+    z-index: 50;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+}
+
+#game-board {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+}
+
+#opponents-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* Allow clicks through to center */
+}
+
+.opponent {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.5s;
+    pointer-events: auto;
+    transform-style: preserve-3d;
+}
+
+.opponent-avatar {
+    width: 70px;
+    height: 70px;
+    background-color: #fab1a0;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    color: #2d3436;
+    border: 4px solid white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    font-weight: bold;
+    position: relative;
+    z-index: 2;
+}
+
+.opponent-hand {
+    position: relative;
+    width: 100px;
+    /* Arbitrary width for fan center */
+    height: 60px;
+    margin-top: 10px;
+    transform-style: preserve-3d;
+}
+
+/* Opponent cards in 3D fan */
+.card-back-3d {
+    position: absolute;
+    width: 40px;
+    /* Smaller for opponents */
+    height: 60px;
+    background-image: url('imagenes/Trasera.jpg');
+    background-size: cover;
+    border-radius: 4px;
+    border: 1px solid white;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+    left: 50%;
+    bottom: 0;
+    transform-origin: bottom center;
+    /* Transform set by JS */
+}
+
+#center-pile {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    transform-style: preserve-3d;
+}
+
+.card-stack {
+    position: absolute;
+    width: var(--card-width);
+    height: var(--card-height);
+    transform-style: preserve-3d;
+}
+
+.claim-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Speech Bubbles */
+.speech-bubble {
+    position: absolute;
+    background: white;
+    color: #2d3436;
+    padding: 0.5rem 1rem;
+    border-radius: 1rem;
+    font-weight: bold;
+    font-size: 1rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    z-index: 100;
+    white-space: nowrap;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 10px 10px 0;
+    border-style: solid;
+    border-color: white transparent transparent transparent;
+}
+
+.speech-bubble.bottom {
+    bottom: 100%;
+    margin-bottom: 10px;
+}
+
+.speech-bubble.top {
+    top: 100%;
+    margin-top: 10px;
+}
+
+.speech-bubble.top::after {
+    bottom: 100%;
+    border-width: 0 10px 10px 10px;
+    border-color: transparent transparent white transparent;
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.flying-card {
+    position: fixed;
+    width: var(--card-width);
+    height: var(--card-height);
+    background-size: cover;
+    border-radius: 8px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    pointer-events: none;
+}
+
+.played-card {
+    position: absolute;
+    width: var(--card-width);
+    height: var(--card-height);
+    background-size: cover;
+    border-radius: 8px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+    border: 2px solid white;
+    transition: transform 0.5s;
+    backface-visibility: hidden;
+}
+
+/* Player Area */
+#player-area {
+    position: absolute;
+    bottom: 2rem;
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    z-index: 20;
+    perspective: 800px;
+    /* Local perspective for hand */
+    background: rgba(0, 0, 0, 0.6);
+    padding: 1rem;
+    border-radius: 1rem;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+}
+
+#player-hand {
+    position: relative;
+    width: 600px;
+    height: 180px;
+    transform-style: preserve-3d;
+}
+
+.card {
+    position: absolute;
+    width: 100px;
+    /* Larger size */
+    height: 150px;
+    /* Larger size */
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), margin-top 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    border: 2px solid transparent;
+    bottom: 0;
+    left: 50%;
+    transform-origin: bottom center;
+}
+
+.card:hover {
+    z-index: 100 !important;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+}
+
+.card.selected {
+    box-shadow: 0 0 15px var(--accent-color);
+    border-color: var(--accent-color) !important;
+    z-index: 100 !important;
+}
+
+.btn-action:disabled {
+    background-color: #636e72;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-danger:disabled {
+    background-color: #636e72;
+    cursor: not-allowed;
+}
