@@ -1,0 +1,65 @@
+==============================================================
+          EL MENTIROSO - INSTRUCCIONES DE JUEGO LOCAL
+==============================================================
+
+MODO UN JUGADOR (Contra la IA)
+---------------------------------
+1. Abre el archivo "index.html" en tu navegador web
+2. Selecciona el número de jugadores (tú + IAs)
+3. Elige la dificultad de la IA
+4. Haz clic en "Jugar"
+
+¡Listo! Puedes jugar inmediatamente.
+
+
+MODO MULTIJUGADOR LAN (Próximamente)
+---------------------------------
+Cuando esté implementado, necesitarás:
+
+PASO 1 - INSTALACIÓN (Solo la primera vez):
+1. Abre una terminal/CMD en la carpeta del juego
+2. Ejecuta: npm install
+   (Esto descarga las dependencias necesarias)
+
+PASO 2 - INICIAR EL SERVIDOR (Cada vez que quieras jugar):
+1. Abre una terminal/CMD en la carpeta del juego
+2. Ejecuta: node server.js
+3. Verás un mensaje como "Servidor corriendo en http://localhost:3000"
+4. IMPORTANTE: Anota tu IP local (se mostrará en la consola)
+   - Suele ser algo como: 192.168.1.X
+
+PASO 3 - JUGADOR ANFITRIÓN (El que inicia la partida):
+1. Abre tu navegador
+2. Ve a: http://localhost:3000
+3. Selecciona "Multijugador"
+4. Haz clic en "Crear Sala"
+5. Comparte tu IP con los demás jugadores
+
+PASO 4 - JUGADORES INVITADOS (Los que se unen):
+1. Abre tu navegador
+2. Ve a: http://[IP-DEL-ANFITRIÓN]:3000
+   (Ejemplo: http://192.168.1.5:3000)
+3. Selecciona "Multijugador"
+4. Haz clic en "Unirse"
+5. Espera a que el anfitrión inicie la partida
+
+REQUISITOS:
+-----------
+- Node.js instalado (ya lo tienes: v22.14.0)
+- Todos los jugadores en la misma red WiFi/LAN
+- El firewall debe permitir conexiones en el puerto 3000
+
+
+REGLAS DEL JUEGO:
+-----------------
+- Cada jugador recibe cartas al inicio
+- En tu turno, puedes:
+  * Jugar cartas declarando un rango (ej: "3 Reyes")
+  * Decir "¡Mentiroso!" si crees que el anterior mintió
+- Los ASES son comodines (valen como cualquier carta)
+- Si juntas 4 cartas iguales (excepto Ases), se descartan automáticamente
+- Gana el primero en quedarse sin cartas
+
+==============================================================
+              ¡DIVIÉRTETE JUGANDO!
+==============================================================

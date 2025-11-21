@@ -6,13 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>El Mentiroso</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="ui-improvements.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
     <div id="app">
-        <!-- Start Screen -->
-        <div id="start-screen" class="screen active">
+        <!-- Mode Selection Screen -->
+        <div id="mode-screen" class="screen active">
+            <h1>El Mentiroso</h1>
+            <div class="menu-container">
+                <button id="singleplayer-btn" class="btn-primary">Un Jugador</button>
+                <button id="multiplayer-btn" class="btn-primary">Multijugador LAN</button>
+            </div>
+        </div>
+
+        <!-- Singleplayer Setup Screen -->
+        <div id="singleplayer-screen" class="screen hidden">
             <h1>El Mentiroso</h1>
             <div class="menu-container">
                 <div class="form-group">
@@ -27,7 +37,38 @@
                         <option value="hard">Difícil</option>
                     </select>
                 </div>
-                <button id="start-btn" class="btn-primary">Jugar</button>
+                <button id="start-singleplayer-btn" class="btn-primary">Jugar</button>
+                <button id="back-from-single-btn" class="btn-secondary">Volver</button>
+            </div>
+        </div>
+
+        <!-- Multiplayer Lobby Screen -->
+        <div id="lobby-screen" class="screen hidden">
+            <h1>Lobby Multijugador</h1>
+            <div class="menu-container">
+                <div class="form-group">
+                    <label for="player-name">Tu Nombre:</label>
+                    <input type="text" id="player-name" placeholder="Jugador" maxlength="15">
+                </div>
+                <div id="lobby-options" class="lobby-section">
+                    <button id="host-btn" class="btn-primary">Crear Sala</button>
+                    <div class="separator"></div>
+                    <div class="form-group">
+                        <label for="room-code">Código de Sala:</label>
+                        <input type="text" id="room-code" placeholder="ABCD12" maxlength="6">
+                    </div>
+                    <button id="join-btn" class="btn-primary">Unirse a Sala</button>
+                </div>
+                <div id="waiting-room" class="lobby-section hidden">
+                    <div class="room-info">
+                        <h3>Sala: <span id="current-room-id"></span></h3>
+                        <p id="player-count-info">Esperando jugadores...</p>
+                    </div>
+                    <div id="player-list" class="player-list"></div>
+                    <button id="start-multiplayer-btn" class="btn-primary hidden">Iniciar Partida</button>
+                    <button id="leave-room-btn" class="btn-danger">Salir de la Sala</button>
+                </div>
+                <button id="back-from-lobby-btn" class="btn-secondary">Volver</button>
             </div>
         </div>
 
@@ -56,11 +97,11 @@
                             <label>Declarar:</label>
                             <select id="claim-rank">
                                 <option value="as">As</option>
-                                <option value="2">2</option>
-                                <option value="3">3</option>
-                                <option value="4">4</option>
-                                <option value="6">6</option>
-                                <option value="7">7</option>
+                                <option value="2">Dos</option>
+                                <option value="3">Tres</option>
+                                <option value="4">Cuatro</option>
+                                <option value="6">Seis</option>
+                                <option value="7">Siete</option>
                                 <option value="sota">Sota</option>
                                 <option value="rey">Rey</option>
                             </select>
@@ -79,6 +120,8 @@
         </div>
     </div>
 
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script-multiplayer.js"></script>
     <script src="script.js"></script>
 </body>
 
