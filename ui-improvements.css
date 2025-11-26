@@ -188,7 +188,241 @@ label {
     color: #dfe6e9 !important;
 }
 
+/* UI Improvements - Better Spacing and Layout */
+
+/* Improved Menu Container */
+.menu-container {
+    min-width: 420px;
+    max-width: 500px;
+    padding: 2.5rem !important;
+}
+
+/* Better Form Group Spacing */
+.form-group {
+    margin-bottom: 1.5rem !important;
+}
+
+.form-group:last-of-type {
+    margin-bottom: 2rem !important;
+}
+
+/* Improved Inputs */
+input,
+select {
+    padding: 0.75rem !important;
+    font-size: 1rem !important;
+    font-family: 'Outfit', sans-serif !important;
+    transition: box-shadow 0.3s ease;
+}
+
+input:focus,
+select:focus {
+    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.3) !important;
+}
+
+/* Better Button Spacing */
+.btn-primary,
+.btn-secondary,
+.btn-action,
+.btn-danger {
+    margin-bottom: 0.75rem !important;
+    padding: 1rem 2rem !important;
+    font-size: 1.1rem !important;
+    font-family: 'Outfit', sans-serif !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-primary:last-child,
+.btn-secondary:last-child,
+.btn-action:last-child,
+.btn-danger:last-child {
+    margin-bottom: 0 !important;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.4) !important;
+}
+
+.btn-primary:active {
+    transform: translateY(0) !important;
+}
+
+.btn-secondary {
+    background-color: #636e72 !important;
+    color: white !important;
+    width: 100% !important;
+}
+
+.btn-secondary:hover {
+    background-color: #b2bec3 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(99, 110, 114, 0.3) !important;
+}
+
+/* Lobby Improvements */
+.lobby-section {
+    margin-top: 1rem;
+}
+
+.lobby-section:first-of-type {
+    margin-top: 0;
+}
+
+.separator {
+    text-align: center;
+    margin: 1.5rem 0 !important;
+    color: #b2bec3;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.room-info {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.room-info h3 {
+    color: var(--accent-color);
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+}
+
+.room-info p {
+    font-size: 0.95rem;
+    color: #dfe6e9;
+}
+
+.player-list {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    min-height: 120px;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.player-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.player-list::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+}
+
+.player-list::-webkit-scrollbar-thumb {
+    background: rgba(108, 92, 231, 0.5);
+    border-radius: 10px;
+}
+
+.player-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(108, 92, 231, 0.7);
+}
+
+.player-item {
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s ease;
+}
+
+.player-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.player-item.host {
+    border-left: 4px solid var(--accent-color);
+    background: rgba(253, 121, 168, 0.15);
+}
+
+.player-badge {
+    background-color: var(--accent-color);
+    padding: 0.3rem 0.75rem;
+    border-radius: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Title Improvements */
+h1 {
+    font-size: 4rem !important;
+    margin-bottom: 2.5rem !important;
+    color: var(--secondary-color) !important;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7) !important;
+    font-weight: 700 !important;
+}
+
+h3 {
+    font-weight: 600;
+}
+
+/* Label Improvements */
+label {
+    margin-bottom: 0.5rem !important;
+    font-size: 1.1rem !important;
+    font-weight: 500 !important;
+    color: #dfe6e9 !important;
+}
+
 /* Hidden Element */
 .hidden {
     display: none !important;
+}
+
+/* --- Mission System Styles --- */
+#missions-container {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 250px;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#missions-container .mission-item:last-child {
+    margin-bottom: 0;
+}
+
+#missions-container .mission-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+#missions-container .mission-progress-bg {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+#missions-container .mission-progress-bar {
+    height: 100%;
+    background: var(--accent-color, #fdcb6e);
+    width: 0%;
+    transition: width 0.5s ease-out;
+}
+
+#missions-container .mission-completed .mission-header {
+    color: #00b894;
+    text-decoration: line-through;
+}
+
+#missions-container .mission-completed .mission-progress-bar {
+    background: #00b894;
 }

@@ -1,5 +1,5 @@
 /**
- * Mentiroso Card Game Logic
+ * Mentiroso Card Game Logic - FIXED
  */
 
 // --- Constants & Config ---
@@ -130,8 +130,6 @@ class AIPlayer extends Player {
         const lastPlaySize = gameState.lastPlaySize;
 
         // Aggressive AI: More likely to challenge if it suspects a lie
-        // Even on Easy, we want some action.
-
         const myCount = this.hand.filter(c => c.rank === currentClaim).length;
         const totalInDeck = 4;
 
@@ -179,6 +177,113 @@ class AIPlayer extends Player {
     }
 }
 
+class MissionManager {
+    constructor() {
+        this.missions = [
+            {
+                id: 'discard_game',
+                text: 'Descarta cartas en una partida',
+                target: 3,
+                current: 0,
+                persistent: false, // Resets every game
+                type: 'discard'
+            },
+            {
+                id: 'play_cards_total',
+                text: 'Juega 50 cartas (Total)',
+                target: 50,
+                current: 0,
+                persistent: true, // Saved in localStorage
+                type: 'play_cards'
+            },
+            {
+                id: 'win_games',
+                text: 'Gana 3 partidas',
+                target: 3,
+                current: 0,
+                persistent: true,
+                type: 'win_game'
+            }
+        ];
+        this.load();
+    }
+
+    load() {
+        const saved = localStorage.getItem('mentiroso_missions');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            this.missions.forEach(m => {
+                if (m.persistent && parsed[m.id] !== undefined) {
+                    m.current = parsed[m.id];
+                }
+            });
+        }
+    }
+
+    save() {
+        const toSave = {};
+        this.missions.forEach(m => {
+            if (m.persistent) {
+                toSave[m.id] = m.current;
+            }
+        });
+        localStorage.setItem('mentiroso_missions', JSON.stringify(toSave));
+    }
+
+    resetGameMissions() {
+        this.missions.forEach(m => {
+            if (!m.persistent) {
+                m.current = 0;
+            }
+        });
+        this.render();
+    }
+
+    updateProgress(type, amount = 1) {
+        let changed = false;
+        this.missions.forEach(m => {
+            if (m.type === type && m.current < m.target) {
+                m.current += amount;
+                if (m.current > m.target) m.current = m.target;
+                changed = true;
+            }
+        });
+
+        if (changed) {
+            this.save();
+            this.render();
+        }
+    }
+
+    render() {
+        const container = document.getElementById('missions-container');
+        if (!container) {
+            console.error("MissionManager: Container #missions-container not found!");
+            return;
+        }
+
+        container.innerHTML = '<h3>Misiones</h3>';
+
+        this.missions.forEach(m => {
+            const isCompleted = m.current >= m.target;
+            const percentage = (m.current / m.target) * 100;
+
+            const div = document.createElement('div');
+            div.className = `mission-item ${isCompleted ? 'mission-completed' : ''}`;
+            div.innerHTML = `
+                <div class="mission-header">
+                    <span>${m.text}</span>
+                    <span>${m.current}/${m.target}</span>
+                </div>
+                <div class="mission-progress-bg">
+                    <div class="mission-progress-bar" style="width: ${percentage}%"></div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+}
+
 class Game {
     constructor() {
         this.players = [];
@@ -192,7 +297,7 @@ class Game {
 
         this.ui = {
             screens: {
-                start: document.getElementById('start-screen'),
+                setup: document.getElementById('singleplayer-screen'),
                 game: document.getElementById('game-screen'),
                 over: document.getElementById('game-over-screen')
             },
@@ -210,10 +315,16 @@ class Game {
         };
 
         this.bindEvents();
+
+        this.missionManager = new MissionManager();
     }
 
     bindEvents() {
-        document.getElementById('start-btn').addEventListener('click', () => this.startGame());
+        const startBtn = document.getElementById('start-singleplayer-btn');
+        if (startBtn) {
+            startBtn.addEventListener('click', () => this.startGame());
+        }
+
         document.getElementById('restart-btn').addEventListener('click', () => this.resetGame());
         this.ui.board.playBtn.addEventListener('click', () => this.handleHumanPlay());
         this.ui.board.challengeBtn.addEventListener('click', () => this.handleChallenge());
@@ -241,17 +352,18 @@ class Game {
         this.currentPlayerIndex = 0;
         this.gameOver = false;
 
-        this.ui.screens.start.classList.remove('active');
-        this.ui.screens.start.classList.add('hidden');
+        this.ui.screens.setup.classList.remove('active');
+        this.ui.screens.setup.classList.add('hidden');
         this.ui.screens.game.classList.remove('hidden');
         this.ui.screens.game.classList.add('active');
 
         this.updateUI();
 
-        // Check for initial discards
         this.checkInitialDiscards().then(() => {
             this.playTurn();
         });
+
+        this.missionManager.resetGameMissions();
     }
 
     async checkInitialDiscards() {
@@ -263,12 +375,11 @@ class Game {
     resetGame() {
         this.ui.screens.over.classList.remove('active');
         this.ui.screens.over.classList.add('hidden');
-        this.ui.screens.start.classList.remove('hidden');
-        this.ui.screens.start.classList.add('active');
+        this.ui.screens.setup.classList.remove('hidden');
+        this.ui.screens.setup.classList.add('active');
     }
 
     updateUI() {
-        // Opponents - Circular Layout with 3D Fan
         this.ui.board.opponents.innerHTML = '';
 
         const opponents = this.players.slice(1);
@@ -297,10 +408,9 @@ class Game {
             const rotation = angleDeg - 270;
             oppDiv.style.transform = `translate(-50%, -50%) rotate(${rotation}deg)`;
 
-            // Generate 3D Fan for Opponent Hand (Tighter)
             const handHtml = p.hand.map((_, idx) => {
                 const totalCards = p.hand.length;
-                const maxSpread = 30; // Reduced spread
+                const maxSpread = 30;
                 const spreadAngle = Math.min(totalCards * 5, maxSpread);
                 const startRot = -(spreadAngle / 2);
                 const step = spreadAngle / (totalCards - 1 || 1);
@@ -321,7 +431,6 @@ class Game {
             this.ui.board.opponents.appendChild(oppDiv);
         });
 
-        // Center Pile
         this.ui.board.deckPile.innerHTML = '';
         this.centerPile.forEach((item, idx) => {
             const cardDiv = document.createElement('div');
@@ -333,11 +442,10 @@ class Game {
             this.ui.board.deckPile.appendChild(cardDiv);
         });
 
-        // Player Hand - Flat Layout (No rotation, simple overlap)
         const human = this.players[0];
         this.ui.board.playerHand.innerHTML = '';
         const totalCards = human.hand.length;
-        const spacing = 80; // Pixels between cards
+        const spacing = 80;
         const startX = -((totalCards - 1) * spacing) / 2;
 
         human.hand.forEach((card, idx) => {
@@ -347,7 +455,6 @@ class Game {
             cDiv.style.borderColor = human.color;
             cDiv.dataset.index = idx;
 
-            // Simple horizontal translation
             const transX = startX + (idx * spacing);
             const baseTransform = `translateX(${transX}px)`;
 
@@ -356,7 +463,6 @@ class Game {
 
             cDiv.onclick = () => this.toggleCardSelection(cDiv);
 
-            // Simple hover effect (pop up)
             cDiv.onmouseenter = () => {
                 if (!cDiv.classList.contains('selected')) {
                     cDiv.style.transform = `translateX(${transX}px) translateY(-30px) scale(1.1)`;
@@ -373,7 +479,6 @@ class Game {
             this.ui.board.playerHand.appendChild(cDiv);
         });
 
-        // Info
         const currentPlayer = this.players[this.currentPlayerIndex];
         this.ui.board.turnIndicator.innerText = `Turno de: ${currentPlayer.name}`;
         const rankName = this.currentClaim ? RANK_DISPLAY[this.currentClaim] : 'Nada';
@@ -387,16 +492,14 @@ class Game {
 
         cardDiv.classList.toggle('selected');
 
-        // Update transform for selected state
         if (cardDiv.classList.contains('selected')) {
             const base = cardDiv.dataset.baseTransform;
-            // Just lift up, no rotation needed
             cardDiv.style.transform = `${base} translateY(-50px) scale(1.1)`;
             cardDiv.style.zIndex = 1000;
             cardDiv.style.borderColor = 'var(--accent-color)';
         } else {
             cardDiv.style.transform = cardDiv.dataset.baseTransform;
-            cardDiv.style.zIndex = cardDiv.dataset.index; // Restore z-index
+            cardDiv.style.zIndex = cardDiv.dataset.index;
             cardDiv.style.borderColor = this.players[0].color;
         }
         this.updateControls();
@@ -459,8 +562,6 @@ class Game {
                 }
             } catch (error) {
                 console.error("Error in AI turn:", error);
-                // Recover? Skip turn?
-                // For now, just log.
             }
         }
     }
@@ -526,6 +627,10 @@ class Game {
         this.lastPlaySize = cards.length;
 
         this.advanceTurn();
+
+        if (player.isHuman) {
+            this.missionManager.updateProgress('play_cards', cards.length);
+        }
     }
 
     animateCards(player, cards) {
@@ -588,13 +693,10 @@ class Game {
             }
 
             const revealedCards = this.centerPile.slice(-this.lastPlaySize);
-            // Wildcard Logic: Aces are always true
             const isTruth = revealedCards.every(item => item.card.rank === this.currentClaim || item.card.rank === 'as');
 
-            // 1. Visualize Reveal (Wait for it)
             await this.visualizeReveal(revealedCards);
 
-            // 2. Determine Winner/Loser
             let loser;
             if (isTruth) {
                 loser = challenger;
@@ -604,17 +706,12 @@ class Game {
                 this.showBubble(accused, "¡Me pillaste!");
             }
 
-            // Small delay to let the user see the cards clearly before the alert/animation
             await new Promise(r => setTimeout(r, 1000));
 
             const rankName = RANK_DISPLAY[this.currentClaim] || 'Cartas';
             alert(`Cartas: ${revealedCards.map(i => RANK_DISPLAY[i.card.rank]).join(', ')}\n${isTruth ? 'VERDAD' : 'MENTIRA'}\n${loser.name} se lleva el mazo.`);
 
-            // 3. Animate Taking Cards
             const cardsToTake = this.centerPile.map(i => i.card);
-
-            // We pass the revealed items specifically to animate them from their revealed position
-            // The rest of the pile comes from the center
             await this.animateCardsTaken(loser, this.centerPile, revealedCards);
 
             loser.addCards(cardsToTake);
@@ -624,11 +721,9 @@ class Game {
             this.lastPlayerId = -1;
             this.lastPlaySize = 0;
 
-            // Update turn to loser immediately
             this.currentPlayerIndex = this.players.indexOf(loser);
             this.updateUI();
 
-            // 4. Check for Discards (4-of-a-kind)
             await this.checkAndDiscardFourOfAKind(loser);
 
             const winner = this.players.find(p => p.hand.length === 0);
@@ -650,34 +745,27 @@ class Game {
         const children = pileDiv.children;
         const startIndex = children.length - revealedItems.length;
 
-        // Calculate center position for the reveal
-        // We want to spread them out horizontally in the center of the screen
-        const totalWidth = revealedItems.length * 90; // 80px card + 10px gap
-        const startX = -(totalWidth / 2) + 40; // +40 is half card width
+        const totalWidth = revealedItems.length * 90;
+        const startX = -(totalWidth / 2) + 40;
 
         for (let i = 0; i < revealedItems.length; i++) {
             const el = children[startIndex + i];
             const item = revealedItems[i];
 
-            // Force high z-index and transition
             el.style.zIndex = 1000 + i;
-            el.style.transition = 'all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)'; // Bouncy effect
+            el.style.transition = 'all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
 
-            // Calculate target position relative to center
             const offsetX = startX + (i * 90);
-
             el.style.backgroundImage = `url('${item.card.imagePath}')`;
-            // Refined transform:
             el.style.transform = `translate(${offsetX}px, -150px) rotate(0deg) scale(1.5)`;
             el.style.boxShadow = '0 20px 50px rgba(0,0,0,0.5)';
         }
 
-        await new Promise(r => setTimeout(r, 2000)); // Wait for user to see
+        await new Promise(r => setTimeout(r, 2000));
     }
 
     animateCardsTaken(player, allPileItems, revealedItems) {
         return new Promise(resolve => {
-            // Target position
             let targetX, targetY;
             if (player.isHuman) {
                 const handRect = document.getElementById('player-hand').getBoundingClientRect();
@@ -702,10 +790,7 @@ class Game {
             }
 
             children.forEach((el, i) => {
-                // Get current position of the element to animate from there
                 const rect = el.getBoundingClientRect();
-
-                // Create a flying clone
                 const flyer = document.createElement('div');
                 flyer.className = 'flying-card';
                 flyer.style.backgroundImage = el.style.backgroundImage;
@@ -713,21 +798,18 @@ class Game {
                 flyer.style.top = `${rect.top}px`;
                 flyer.style.width = el.offsetWidth + 'px';
                 flyer.style.height = el.offsetHeight + 'px';
-                flyer.style.transform = el.style.transform; // Keep current scale/rotation initially
+                flyer.style.transform = el.style.transform;
                 flyer.style.zIndex = 2000;
 
                 document.body.appendChild(flyer);
-
-                // Hide original
                 el.style.opacity = '0';
 
-                // Animate to target
                 setTimeout(() => {
                     flyer.style.left = `${targetX}px`;
                     flyer.style.top = `${targetY}px`;
                     flyer.style.transform = `scale(0.2) rotate(${Math.random() * 720}deg)`;
                     flyer.style.opacity = '0';
-                }, 50 + (i * 20)); // Stagger slightly
+                }, 50 + (i * 20));
 
                 setTimeout(() => {
                     flyer.remove();
@@ -746,21 +828,17 @@ class Game {
 
         for (const rank in counts) {
             if (counts[rank] === 4 && rank !== 'as') {
-                // Found 4 of a kind!
                 const cardsToDiscard = player.hand.filter(c => c.rank === rank);
 
                 this.showBubble(player, `¡Descarto 4 ${RANK_DISPLAY[rank]}s!`);
-
-                // Animate
                 await this.animateDiscard(player, cardsToDiscard);
-
-                // Remove from hand
                 player.removeCards(cardsToDiscard);
-
-                // Update UI if it's the human player or to show reduced hand size
                 this.updateUI();
 
-                // Small delay
+                if (player.isHuman) {
+                    this.missionManager.updateProgress('discard', 1);
+                }
+
                 await new Promise(r => setTimeout(r, 1000));
             }
         }
@@ -780,7 +858,6 @@ class Game {
                 startY = rect.top + rect.height / 2;
             }
 
-            // Discard pile position (off-screen or specific area)
             const endX = window.innerWidth + 100;
             const endY = window.innerHeight / 2;
 
@@ -795,7 +872,7 @@ class Game {
                 el.style.zIndex = 2000;
 
                 document.body.appendChild(el);
-                el.offsetHeight; // Trigger reflow
+                el.offsetHeight;
 
                 setTimeout(() => {
                     el.style.left = `${endX}px`;
@@ -830,9 +907,14 @@ class Game {
         this.ui.screens.game.classList.remove('active');
         this.ui.screens.game.classList.add('hidden');
         this.ui.screens.over.classList.remove('hidden');
+
+        if (winner.isHuman) {
+            this.missionManager.updateProgress('win_game', 1);
+        }
         this.ui.screens.over.classList.add('active');
         document.getElementById('winner-message').innerText = `¡${winner.name} ha ganado!`;
     }
 }
 
+// Iniciar el juego
 const game = new Game();
